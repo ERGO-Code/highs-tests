@@ -61,6 +61,21 @@ jobs:
           repository: microsoft/vcpkg
           path: vcpkg
 
+      # Our fixes to the port for HiGHS changes that vcpkg has not picked up yet.
+      # Each patch is for the next HiGHS bump in vcpkg; once vcpkg has it, delete it.
+      - name: Apply our patches to the vcpkg port
+        run: |
+          for p in packagers/vcpkg-*.patch; do
+            [ -f "$p" ] || continue
+            if git -C vcpkg apply --check "$PWD/$p" 2>/dev/null; then
+              git -C vcpkg apply "$PWD/$p" && echo "applied $p"
+            elif git -C vcpkg apply --check -R "$PWD/$p" 2>/dev/null; then
+              echo "::notice::$p is already in vcpkg; delete it"
+            else
+              echo "::error::$p no longer applies to vcpkg"; git -C vcpkg apply --check "$PWD/$p"; exit 1
+            fi
+          done
+
       - name: Apply the port's patches and point it at this HiGHS
         run: python packagers/use_highs_source.py vcpkg vcpkg/ports/highs highs
 
