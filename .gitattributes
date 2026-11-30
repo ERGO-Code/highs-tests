@@ -1,2 +1,4 @@
 # Run by bash on Windows runners, where git would otherwise check out CRLF
 hipo-consumer/** text eol=lf
+# git apply needs these to match vcpkg's LF portfiles
+packagers/*.patch text eol=lf
