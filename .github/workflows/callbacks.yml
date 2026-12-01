@@ -29,13 +29,15 @@ concurrency:
 
 jobs:
   callbacks:
-    name: ${{ matrix.highs_ref }} ${{ matrix.os }}
+    name: ${{ matrix.highs_ref }} ${{ matrix.job }} ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         highs_ref: ${{ fromJSON(inputs.highs_refs || '["latest", "master"]') }}
         os: [ubuntu-latest]
+        # One per language, and timing: all languages on one runner, so they compare
+        job: [c, cpp, py, cs, timing]
     steps:
       - uses: actions/checkout@v5
 
@@ -50,6 +52,7 @@ jobs:
           python-version: "3.12"
 
       - uses: actions/setup-dotnet@v5
+        if: matrix.job == 'cs' || matrix.job == 'timing'
         with:
           dotnet-version: 8.0.x
 
@@ -57,20 +60,20 @@ jobs:
         run: |
           expected="callbacks/expected-failures/${{ matrix.highs_ref }}-${{ runner.os }}.txt"
           [ -f "$expected" ] && export EXPECTED_FAILURES="$PWD/$expected"
-          bash callbacks/run.sh highs "$RUNNER_TEMP/work"
+          bash callbacks/run.sh highs "$RUNNER_TEMP/work" ${{ matrix.job }}
 
       - name: Summary
         if: always()
         run: |
           results=$RUNNER_TEMP/work/results.csv
           [ -f "$results" ] || exit 0
-          echo "### ${{ matrix.highs_ref }} ${{ matrix.os }} ($(git -C highs rev-parse --short HEAD))" >> "$GITHUB_STEP_SUMMARY"
+          echo "### ${{ matrix.highs_ref }} ${{ matrix.job }} ${{ matrix.os }} ($(git -C highs rev-parse --short HEAD))" >> "$GITHUB_STEP_SUMMARY"
           awk -F, 'NR == 1 { print "|" $0 "|"; gsub(/[^,]+/, "---"); print "|" $0 "|"; next } { print "|" $0 "|" }' "$results" \
             | tr , '|' >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: callbacks-${{ matrix.highs_ref }}-${{ matrix.os }}
+          name: callbacks-${{ matrix.highs_ref }}-${{ matrix.job }}-${{ matrix.os }}
           path: ${{ runner.temp }}/work/results.csv
           retention-days: 90

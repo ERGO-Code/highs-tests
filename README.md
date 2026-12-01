@@ -50,8 +50,10 @@ below, so to run one of them alone, use `gh workflow run <file> -f ...`.
   callback at every iteration. The run fails when the callback makes the solve more
   than 1.5 times slower (HiGHS#3850, about 2.6 times through the C API with gcc).
   Each run's timings are in its summary and in a `results.csv` artifact.
-  `callbacks/expected-failures/<ref>-<os>.txt` lists the open issues. To run it locally (needs `dotnet` 8):
-  `bash callbacks/run.sh <highs-source> <work-dir>`.
+  `callbacks/expected-failures/<ref>-<os>.txt` lists the open issues. Each ref runs
+  one job per language (`c`, `cpp`, `py`, `cs`) and a `timing` job that times all
+  four on one runner. To run one locally (`cs` and `timing` need `dotnet` 8):
+  `bash callbacks/run.sh <highs-source> <work-dir> <job>`.
 - `.github/workflows/extra-unit-tests.yml`: HiGHS `latest` with the extra unit
   tests from `galabovaa/highs-unit-tests`.
 - `.github/workflows/ortools-cmake.yml`, `ortools-bazel.yml`: the newest
