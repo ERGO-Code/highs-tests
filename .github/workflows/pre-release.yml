@@ -79,6 +79,11 @@ jobs:
     uses: ./.github/workflows/hipo-consumer.yml
     with:
       highs_refs: ${{ format('["{0}"]', needs.ref.outputs.highs_ref) }}
+  callbacks:
+    needs: ref
+    uses: ./.github/workflows/callbacks.yml
+    with:
+      highs_refs: ${{ format('["{0}"]', needs.ref.outputs.highs_ref) }}
   extra-unit-tests:
     needs: ref
     uses: ./.github/workflows/extra-unit-tests.yml

@@ -41,6 +41,17 @@ below, so to run one of them alone, use `gh workflow run <file> -f ...`.
   `bash hipo-consumer/run.sh <highs-source> <work-dir> system shared`.
   `hipo-consumer/expected-failures/<ref>-<os>.txt` lists the results that must
   fail on a ref, so a job goes red when a listed failure starts passing too.
+- `.github/workflows/callbacks.yml`: HiGHS `latest` and `master` built as a shared
+  library, then callbacks used from C, C++, Python (highspy from the same source)
+  and C# (P/Invoke, and `run(CancellationToken)` where the wrapper has it). It runs
+  checks from past callback issues: interrupts, MIP user solutions (HiGHS#3381,
+  #3821), and a logging callback that calls a getter (#3822). It also times one
+  transport LP of 150,000 columns, solved by simplex with and without a do-nothing
+  callback at every iteration. The run fails when the callback makes the solve more
+  than 1.5 times slower (HiGHS#3850, about 2.6 times through the C API with gcc).
+  Each run's timings are in its summary and in a `results.csv` artifact.
+  `callbacks/expected-failures/<ref>-<os>.txt` lists the open issues. To run it locally (needs `dotnet` 8):
+  `bash callbacks/run.sh <highs-source> <work-dir>`.
 - `.github/workflows/extra-unit-tests.yml`: HiGHS `latest` with the extra unit
   tests from `galabovaa/highs-unit-tests`.
 - `.github/workflows/ortools-cmake.yml`, `ortools-bazel.yml`: the newest

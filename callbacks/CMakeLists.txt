@@ -1,0 +1,10 @@
+# The C and C++ callback tests, against an installed HiGHS (find_package)
+cmake_minimum_required(VERSION 3.15)
+project(highs_callbacks LANGUAGES C CXX)
+
+find_package(highs REQUIRED CONFIG)
+add_executable(callbacks_c callbacks.c)
+add_executable(callbacks_cpp callbacks.cpp)
+target_link_libraries(callbacks_c PRIVATE highs::highs)
+target_link_libraries(callbacks_cpp PRIVATE highs::highs)
+target_compile_features(callbacks_cpp PRIVATE cxx_std_11)

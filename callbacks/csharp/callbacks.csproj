@@ -1,0 +1,13 @@
+<!-- dotnet build -p:HighsSource=<highs-source>. libhighs is found at run time on the
+     library path (LD_LIBRARY_PATH, DYLD_LIBRARY_PATH or PATH). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <!-- TIME lines print 0.1234, never 0,1234 -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(HighsSource)/highs/interfaces/highs_csharp_api.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,76 @@
+name: callbacks
+
+# HiGHS callbacks from C, C++, Python and C#: correctness checks drawn from past HiGHS
+# issues, and the time a do-nothing simplex callback adds to a solve
+# (callbacks/run.sh). Each run's timings are in its summary and its artifacts.
+on:
+  push:
+    branches: [main]
+    paths:
+      - callbacks/**
+      - .github/workflows/callbacks.yml
+  pull_request:
+    paths:
+      - callbacks/**
+      - .github/workflows/callbacks.yml
+  workflow_dispatch:
+    inputs:
+      highs_refs:
+        description: JSON list of HiGHS refs to test, default latest and master
+  # pre-release.yml calls this, and runs it weekly
+  workflow_call:
+    inputs:
+      highs_refs:
+        type: string
+
+concurrency:
+  group: callbacks-${{ github.ref }}-${{ github.event_name }}-${{ inputs.highs_refs }}
+  cancel-in-progress: true
+
+jobs:
+  callbacks:
+    name: ${{ matrix.highs_ref }} ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        highs_ref: ${{ fromJSON(inputs.highs_refs || '["latest", "master"]') }}
+        os: [ubuntu-latest]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          repository: ERGO-Code/HiGHS
+          ref: ${{ matrix.highs_ref }}
+          path: highs
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build and test
+        run: |
+          expected="callbacks/expected-failures/${{ matrix.highs_ref }}-${{ runner.os }}.txt"
+          [ -f "$expected" ] && export EXPECTED_FAILURES="$PWD/$expected"
+          bash callbacks/run.sh highs "$RUNNER_TEMP/work"
+
+      - name: Summary
+        if: always()
+        run: |
+          results=$RUNNER_TEMP/work/results.csv
+          [ -f "$results" ] || exit 0
+          echo "### ${{ matrix.highs_ref }} ${{ matrix.os }} ($(git -C highs rev-parse --short HEAD))" >> "$GITHUB_STEP_SUMMARY"
+          awk -F, 'NR == 1 { print "|" $0 "|"; gsub(/[^,]+/, "---"); print "|" $0 "|"; next } { print "|" $0 "|" }' "$results" \
+            | tr , '|' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: callbacks-${{ matrix.highs_ref }}-${{ matrix.os }}
+          path: ${{ runner.temp }}/work/results.csv
+          retention-days: 90
