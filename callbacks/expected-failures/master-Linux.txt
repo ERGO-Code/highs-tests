@@ -3,7 +3,7 @@ c simplex-overhead
 cs simplex-overhead
 # HiGHS #3381: the C API user solution is discarded (fixed on latest by #3842)
 c mip-user-solution
-# HiGHS #3821: two sparse solutions in one callback do not combine (fix: PR #3855)
+# HiGHS #3821: two sparse solutions in one callback do not combine (fixed on latest by #3855)
 c mip-user-solution-sparse
 # HiGHS #3822: a getter in a logging callback hangs (fixed on latest by #3841)
 c logging-callback
