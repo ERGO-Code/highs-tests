@@ -30,12 +30,14 @@ mkdir -p "$models"
 python3 "$here/gen_models.py" "$models"
 
 if [ "$job" != py ]; then
+  # gcc, which HiGHS ranks below clang: clang elides the copy of #3850, so the
+  # timings would show nothing
   cmake -S "$src" -B "$work/highs-build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
-    -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib
+    -DBUILD_TESTING=OFF -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++
   cmake --build "$work/highs-build" --config Release
   cmake --install "$work/highs-build" --config Release
-  # The timings depend on it: clang elides the copy of #3850, gcc does not
-  compiler=$(sed -n 's/^CMAKE_CXX_COMPILER:FILEPATH=//p' "$work/highs-build/CMakeCache.txt")
+  compiler=$(sed -n 's/^CMAKE_CXX_COMPILER:[A-Z]*=//p' "$work/highs-build/CMakeCache.txt")
   echo "compiler: $compiler $("$compiler" -dumpversion)"
 fi
 if [ "$job" = c ] || [ "$job" = cpp ] || [ "$job" = timing ]; then
