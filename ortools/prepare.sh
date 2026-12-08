@@ -50,6 +50,17 @@ ortools_sha="$(git -C "$work/or-tools" rev-parse HEAD)"
 highs_sha="$(git -C "$work/HiGHS" rev-parse HEAD)"
 highs_version="$(sed -n -E 's/^HIGHS_(MAJOR|MINOR|PATCH)=//p' "$work/HiGHS/Version.txt" | paste -sd.)"
 
+# Bazel builds of HiGHS 1.16.x report 1.16.0: HConfig.h.bazel.in hardcodes it.
+# Same fix as bazel-central-registry#12189, taking the version from Version.txt.
+# Matches only numeric defines, so it does nothing once HiGHS generates them.
+# shortcut: only the version is fixed, not HIGHS_GITHASH; delete once 1.17 is out.
+hconfig="$work/HiGHS/highs/HConfig.h.bazel.in"
+for k in MAJOR MINOR PATCH; do
+  v="$(sed -n "s/^HIGHS_$k=//p" "$work/HiGHS/Version.txt")"
+  sed -i.orig -E "s/^#define HIGHS_VERSION_$k [0-9]+\$/#define HIGHS_VERSION_$k $v/" "$hconfig"
+done
+rm -f "$hconfig.orig"
+
 # OR-Tools must still fetch HiGHS under the name "highs", otherwise
 # FETCHCONTENT_SOURCE_DIR_HIGHS is silently ignored.
 grep -A1 'FetchContent_Declare(' "$work/or-tools/cmake/dependencies/CMakeLists.txt" \
