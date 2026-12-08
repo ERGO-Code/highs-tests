@@ -46,7 +46,7 @@ jobs:
         working-directory: ${{runner.workspace}}\\build-fetch-${{matrix.branch}}
         run: >-
           cmake ${{runner.workspace}}\\highs-tests\\CMakeHighsFetchContent-main-${{matrix.branch}}
-          -DBRANCH=${{matrix.branch}}
+          "-DBRANCH=${{matrix.branch}}"
           -DCMAKE_INSTALL_PREFIX=${{runner.workspace}}/install-fetch-${{matrix.branch}}
 
       - name: Build CMakeFindHighsPackage

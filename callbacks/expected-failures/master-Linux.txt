@@ -1,3 +1,3 @@
-# HiGHS #3850: through the C API each callback call copies num_col doubles
+# HiGHS #3850: through the C API each callback call copies num_col doubles (fixed on latest by #3886)
 c simplex-overhead
 cs simplex-overhead

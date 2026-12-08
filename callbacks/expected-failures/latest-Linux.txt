@@ -1,4 +1,0 @@
-# HiGHS #3850: through the C API each callback call copies num_col doubles
-# (HighsCallbackInput::operator= returns by value). #3851 only calls less often.
-c simplex-overhead
-cs simplex-overhead
