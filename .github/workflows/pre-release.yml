@@ -124,3 +124,8 @@ jobs:
     uses: ./.github/workflows/release-checks.yml
     with:
       highs_ref: ${{ needs.ref.outputs.highs_ref }}
+  wasm:
+    needs: ref
+    uses: ./.github/workflows/wasm.yml
+    with:
+      highs_ref: ${{ needs.ref.outputs.highs_ref }}

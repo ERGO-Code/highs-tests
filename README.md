@@ -82,6 +82,11 @@ below, so to run one of them alone, use `gh workflow run <file> -f ...`.
   the `Highs.Native` NuGet package used from a new .NET project, and the Rust
   `highs-sys` crate with its HiGHS submodule replaced by the ref, each on Linux,
   macOS and Windows. HiGHS's CI covers HiGHS.jl and Fortran on push.
+- `.github/workflows/wasm.yml`: HiGHS built with Emscripten by its two
+  WebAssembly consumers, each with its HiGHS submodule replaced by the ref: the
+  Rust `highs-sys` crate for `wasm32-unknown-emscripten`, and `highs-js`
+  (build, `npm test` and the packed-package check; the Playwright demo tests
+  are not run).
 - `.github/workflows/highsmex.yml`: the HiGHSMEX MATLAB interface
   (`savyasachi/HiGHSMEX`, `main`) built against a static HiGHS with HiPO from
   the ref, then its `test_callhighs` and `test_callhighs_iis`, on Linux, macOS
