@@ -78,7 +78,10 @@ below, so to run one of them alone, use `gh workflow run <file> -f ...`.
     it, each with its own checks: highspy, qpsolvers, cvxpy, sleqp, casadi and
     or-tools.
 - `.github/workflows/interfaces.yml`: interface tests that HiGHS's CI runs
-  only on pull requests or some branches: highspy and OR-Tools in one process,
+  only on pull requests or some branches: highspy and OR-Tools in one process
+  (HiGHS's `test_ortools.py`, then `ortools/highspy_isolation.py`, which checks in
+  both import orders that highspy reports its own HiGHS version, and that the
+  highspy package ships no shared library besides `_core`: or-tools#5246, HiGHS#3983),
   the `Highs.Native` NuGet package used from a new .NET project, and the Rust
   `highs-sys` crate with its HiGHS submodule replaced by the ref, each on Linux,
   macOS and Windows. HiGHS's CI covers HiGHS.jl and Fortran on push.
